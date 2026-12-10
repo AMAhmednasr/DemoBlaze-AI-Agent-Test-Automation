@@ -1,41 +1,39 @@
 package Tests;
 
 import Pages.LoginPage;
+import TestData.LoginTestData;
+import TestData.LoginTestDataReader;
 import drivers.WebDriverFactory;
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import utils.JsonReader;
 
 public class HomeTest {
 
-    WebDriver driver;
-    JsonReader jsonReader;
+    private WebDriver driver;
+    private LoginTestData loginData;
 
-    // Tests
     @Test
-    public void addToCartTC() {
-        new LoginPage(driver).
-                login(jsonReader.getJsonData("UserName"), jsonReader.getJsonData("Password"))
-                .isLoggedin("https://www.saucedemo.com/inventory.html")
+    public void loginAddProductAndVerifyCartTC() {
+        new LoginPage(driver)
+                .login(loginData.username(), loginData.password())
+                .isLoggedin(loginData.expectedUrl())
                 .addToCart()
-                .validateCreation();
+                .validateCreation()
+                .openCart()
+                .verifyItem("Sauce Labs Backpack", "1", "$29.99");
     }
-
-    // Configuration
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
-        jsonReader = new JsonReader("login-Data");
+        loginData = LoginTestDataReader.getScenario("validLogin");
         driver = WebDriverFactory.initDriver("chrome");
         driver.get("https://www.saucedemo.com/");
-
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
         WebDriverFactory.quitDriver();
     }
-
 }

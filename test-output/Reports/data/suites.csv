@@ -1,0 +1,3 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","1971","inValidLogin","Default Suite","2026-09-01","failed","2026-09-01","Tests.WebPortal.Login.LoginTest","POM","Tests.WebPortal.Login.LoginTest","inValidLogin"
+"Verify that user can login with valid credentials","1664","Valid Login Test","Default Suite","2026-09-01","passed","2026-09-01","Tests.WebPortal.Login.LoginTest","POM","Tests.WebPortal.Login.LoginTest","validLogin"

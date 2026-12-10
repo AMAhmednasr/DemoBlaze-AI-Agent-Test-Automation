@@ -6,9 +6,12 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Properties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PropertyReader {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PropertyReader.class);
     private static final Properties properties = new Properties();
 
     public static void loadProperties() {
@@ -31,7 +34,7 @@ public class PropertyReader {
         for (File file : propertyFiles) {
             try {
                 properties.load(FileUtils.openInputStream(file));
-                System.out.println("Loaded properties: " + file.getAbsolutePath());
+                LOGGER.info("Loaded properties file: {}", file.getAbsolutePath());
 
             } catch (IOException e) {
                 throw new RuntimeException(

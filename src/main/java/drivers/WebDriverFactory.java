@@ -3,10 +3,17 @@ package drivers;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ThreadGuard;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class WebDriverFactory {
 
-    private static ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
+    private static final Logger LOGGER = LoggerFactory.getLogger(WebDriverFactory.class);
+    private static final ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
+
+    public WebDriverFactory() {
+
+    }
 
     private static WebDriver getDriver(String browser) {
         Browser browserType = Browser.valueOf(browser.toUpperCase());
@@ -17,10 +24,16 @@ public class WebDriverFactory {
     }
 
     public static WebDriver initDriver(String browser) {
-
-        WebDriver driver = ThreadGuard.protect(getDriver(browser));
-        driverThreadLocal.set(driver);
-        return driverThreadLocal.get();
+        LOGGER.info("Initializing {} WebDriver", browser);
+        try {
+            WebDriver driver = ThreadGuard.protect(getDriver(browser));
+            driverThreadLocal.set(driver);
+            LOGGER.info("{} WebDriver initialized", browser);
+            return driverThreadLocal.get();
+        } catch (RuntimeException e) {
+            LOGGER.error("Failed to initialize {} WebDriver", browser, e);
+            throw e;
+        }
     }
 
     public static WebDriver getDriver() {
@@ -29,9 +42,19 @@ public class WebDriverFactory {
     }
 
     public static void quitDriver() {
-        if (driverThreadLocal.get() != null) {
-            driverThreadLocal.get().quit();
-            driverThreadLocal.remove();
+        WebDriver driver = driverThreadLocal.get();
+        if (driver != null) {
+            try {
+                driver.quit();
+                LOGGER.info("WebDriver terminated");
+            } catch (RuntimeException e) {
+                LOGGER.error("Failed to terminate WebDriver", e);
+                throw e;
+            } finally {
+                driverThreadLocal.remove();
+            }
+        } else {
+            LOGGER.warn("quitDriver called but no active WebDriver exists");
         }
     }
 }

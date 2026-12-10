@@ -6,11 +6,15 @@ import org.apache.commons.io.FileUtils;
 
 import java.io.File;
 import java.nio.file.Path;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static com.github.automatedowl.tools.AllureEnvironmentWriter.allureEnvironmentWriter;
 import static java.nio.file.Files.newInputStream;
 
 public class AllureUtils {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(AllureUtils.class);
 
     // Method to clean Allure results folder
 
@@ -23,8 +27,9 @@ public class AllureUtils {
 
         try {
             Allure.addAttachment(screenName, newInputStream(Path.of(screenPath)));
+            LOGGER.info("Screenshot attached to Allure: {}", screenName);
         } catch (Exception e) {
-            System.out.println("Failed to attach screenshot to Allure report: " + e.getMessage());
+            LOGGER.error("Failed to attach screenshot to Allure report: {}", screenName, e);
         }
     }
 

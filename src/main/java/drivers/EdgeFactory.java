@@ -6,8 +6,12 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EdgeFactory extends AbsrtactDriver {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EdgeFactory.class);
 
     private EdgeOptions getOptions() {
         EdgeOptions options = new EdgeOptions();
@@ -26,6 +30,7 @@ public class EdgeFactory extends AbsrtactDriver {
 
     @Override
     public WebDriver createDriver() {
+        LOGGER.debug("Creating EdgeDriver");
         return new EdgeDriver(getOptions());
     }
 }
