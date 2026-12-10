@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://www.demoblaze.com/",
+  "nokiaLumina1520": "Nokia lumia 1520",
+  "samsungGalaxyS6": "Samsung galaxy s6",
+  "nokiaPrice": 820,
+  "samsungPrice": 360,
+  "categories": ["Phones", "Laptops", "Monitors"]
+}

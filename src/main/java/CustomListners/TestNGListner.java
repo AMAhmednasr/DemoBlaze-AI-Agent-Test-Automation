@@ -1,52 +1,71 @@
 package CustomListners;
 
 import drivers.WebDriverFactory;
-import org.testng.*;
+import org.openqa.selenium.WebDriver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.testng.IExecutionListener;
+import org.testng.IInvokedMethod;
+import org.testng.IInvokedMethodListener;
+import org.testng.ITestListener;
+import org.testng.ITestResult;
 import utils.AllureUtils;
 import utils.PropertyReader;
 import utils.ScreenShotsUtils;
 
-
 public class TestNGListner implements IInvokedMethodListener, ITestListener, IExecutionListener {
 
-    public void beforeInvocation(IInvokedMethod method, ITestResult testResult) {
-        if (method.isTestMethod())
-            System.out.println(method.getTestMethod().getMethodName() + " Started");
-    }
+    private static final Logger LOGGER = LoggerFactory.getLogger(TestNGListner.class);
 
-    public void afterInvocation(IInvokedMethod method, ITestResult testResult) {
+    @Override
+    public void beforeInvocation(IInvokedMethod method, ITestResult testResult) {
         if (method.isTestMethod()) {
-            ScreenShotsUtils.takeScreenshot(WebDriverFactory.getDriver(), testResult.getName());
-            System.out.println(method.getTestMethod().getMethodName() + " Finished");
+            MDC.put("testMethod", method.getTestMethod().getMethodName());
+            LOGGER.info("Test started: {}", method.getTestMethod().getMethodName());
         }
     }
 
+    @Override
+    public void afterInvocation(IInvokedMethod method, ITestResult testResult) {
+        if (method.isTestMethod()) {
+            WebDriver driver = WebDriverFactory.getDriver();
+            if (driver != null) {
+                ScreenShotsUtils.takeScreenshot(driver, testResult.getName());
+            } else {
+                LOGGER.warn("Screenshot skipped because no active WebDriver exists for {}", testResult.getName());
+            }
+            LOGGER.info("Test finished: {}", method.getTestMethod().getMethodName());
+            MDC.remove("testMethod");
+        }
+    }
+
+    @Override
     public void onTestSuccess(ITestResult result) {
-        System.out.println(result.getMethod().getMethodName() + " Passed");
+        LOGGER.info("Test passed: {}", result.getMethod().getMethodName());
     }
 
-
+    @Override
     public void onTestFailure(ITestResult result) {
-        System.out.println(result.getMethod().getMethodName() + " failed");
+        LOGGER.error("Test failed: {}", result.getMethod().getMethodName(), result.getThrowable());
     }
 
+    @Override
     public void onTestSkipped(ITestResult result) {
-        System.out.println(result.getMethod().getMethodName() + " skipped");
+        LOGGER.warn("Test skipped: {}", result.getMethod().getMethodName());
     }
 
+    @Override
     public void onExecutionStart() {
-        System.out.println("Excution stated");
+        LOGGER.info("Test execution started");
         PropertyReader.loadProperties();
         AllureUtils.cleanAllureResults();
     }
 
-    /**
-     * Invoked once all the suites have been run.
-     */
+    @Override
     public void onExecutionFinish() {
-        System.out.println("Excution Finished  ");
+        LOGGER.info("Test execution finished");
         AllureUtils.setAllureEnvironment();
+        MDC.clear();
     }
-
-
 }

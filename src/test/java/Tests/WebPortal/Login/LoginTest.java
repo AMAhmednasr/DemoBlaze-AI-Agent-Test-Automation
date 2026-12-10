@@ -1,66 +1,68 @@
 package Tests.WebPortal.Login;
 
 import Pages.LoginPage;
+import TestData.LoginTestData;
+import TestData.LoginTestDataReader;
 import drivers.WebDriverFactory;
-import io.qameta.allure.*;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import io.qameta.allure.Step;
 import io.qameta.allure.testng.Tag;
 import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import utils.PropertyReader;
-
 
 public class LoginTest {
-// Variables
 
-    WebDriver driver;
+    private WebDriver driver;
 
-    // to set name for TC in Testng I should use allure API like - Allure.getLifecycle().updateTestCase(testResult -> testResult.setName("Valid Login Test"));
-
-    // Tests
     @Test
     @Description("Verify that user can login with valid credentials")
     @Tag("validLogin")
-    @Owner("Ahmed Abdelmoneim")
     @Severity(SeverityLevel.CRITICAL)
-    @Link("www.confluence.jira.com/login")
-    @TmsLink("dev.azure.com/PSCDEVORG/Qiyas-Product/_workitems/edit/10167/")
-    @Issue("dev.azure.com/PSCDEVORG/Qiyas-Product/_workitems/edit/10157/")
-    public void validLogin() {
-        Allure.getLifecycle().updateTestCase(testResult -> testResult.setName("Valid Login Test"));
-        new LoginPage(driver).
-                login(PropertyReader.getProperty("validUsername"), PropertyReader.getProperty("validPassword"))
-                .isLoggedin("https://www.saucedemo.com/inventory.html");
-    }
-
-    // Behaviroal - based hireraricy
-    @Epic("Web Porrtal")
+    @Epic("Web Portal")
     @Feature("Login Feature")
-    @Story("Invalid Test Cases")
-    @Test
-    public void inValidLogin() {
-        new LoginPage(driver).
-                login(PropertyReader.getProperty("validUsername"), PropertyReader.getProperty("validPassword"))
-                .isLoggedin("https://www.saucedemo.com/");
+    @Story("Valid Login Test Cases")
+    public void validLogin() {
+        LoginTestData data = LoginTestDataReader.getScenario("validLogin");
+        Allure.getLifecycle().updateTestCase(testResult -> testResult.setName(data.scenarioName()));
+
+        new LoginPage(driver)
+                .login(data.username(), data.password())
+                .isLoggedin(data.expectedUrl());
     }
 
+    @Test
+    @Epic("Web Portal")
+    @Feature("Login Feature")
+    @Story("Invalid Login Test Cases")
+    public void inValidLogin() {
+        LoginTestData data = LoginTestDataReader.getScenario("invalidLogin");
+        Allure.getLifecycle().updateTestCase(testResult -> testResult.setName(data.scenarioName()));
 
-    // Configuration
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login(data.username(), data.password());
+
+        Assert.assertEquals(loginPage.getErrorMessage(), data.expectedError());
+    }
+
     @Step("Setup the driver and navigate to the login page")
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
-
         driver = WebDriverFactory.initDriver("chrome");
         driver.get("https://www.saucedemo.com/");
-
     }
 
     @Step("Tear down the driver after test execution")
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
         WebDriverFactory.quitDriver();
     }
-
-
 }

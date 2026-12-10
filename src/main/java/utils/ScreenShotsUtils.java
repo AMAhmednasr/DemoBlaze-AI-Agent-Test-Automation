@@ -6,8 +6,12 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
 import java.io.File;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ScreenShotsUtils {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ScreenShotsUtils.class);
 
     public static void takeScreenshot(WebDriver driver, String screenshotName) {
 
@@ -16,8 +20,9 @@ public class ScreenShotsUtils {
             File dest = new File("test-output/screenshots/" + screenshotName + ".png");
             FileUtils.copyFile(src, dest);
             AllureUtils.attachScreenshotsToAllure(screenshotName, dest.getAbsolutePath());
+            LOGGER.info("Screenshot captured: {}", dest.getAbsolutePath());
         } catch (Exception e) {
-            System.out.println("Failed to take screenshot: " + e.getMessage());
+            LOGGER.error("Failed to take screenshot: {}", screenshotName, e);
         }
     }
 

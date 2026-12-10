@@ -1,4 +1,20 @@
 {
-  "UserName": "standard_user",
-  "Password": "secret_sauce"
+  "loginScenarios": [
+    {
+      "scenarioName": "validLogin",
+      "username": "standard_user",
+      "password": "secret_sauce",
+      "expectedResult": "success",
+      "expectedUrl": "https://www.saucedemo.com/inventory.html",
+      "expectedError": ""
+    },
+    {
+      "scenarioName": "invalidLogin",
+      "username": "invalid_user",
+      "password": "invalid_password",
+      "expectedResult": "failure",
+      "expectedUrl": "https://www.saucedemo.com/",
+      "expectedError": "Epic sadface: Username and password do not match any user in this service"
+    }
+  ]
 }

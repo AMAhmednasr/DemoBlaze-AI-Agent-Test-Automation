@@ -4,8 +4,12 @@ import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ChromeFactory extends AbsrtactDriver {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ChromeFactory.class);
 
     private ChromeOptions getOptions() {
 
@@ -35,6 +39,7 @@ public class ChromeFactory extends AbsrtactDriver {
 
     @Override
     public WebDriver createDriver() {
+        LOGGER.debug("Creating ChromeDriver");
         return new ChromeDriver(getOptions());
     }
 }
