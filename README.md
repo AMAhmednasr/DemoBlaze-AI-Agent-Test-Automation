@@ -155,4 +155,4 @@ allure open Reports/allure-report
 **Ahmed Abdelmoneim**
 
 - GitHub: [AMAhmednasr](https://github.com/AMAhmednasr)
-- LinkedIn: Add your LinkedIn profile link here.
+- LinkedIn: https://www.linkedin.com/in/ahmed-abdelmoneim-/
